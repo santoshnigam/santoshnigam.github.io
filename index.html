@@ -309,16 +309,37 @@ nav {
   padding: 9px;
   background: linear-gradient(140deg,var(--blue),#191925 40%,var(--purple));
   box-shadow: 0 20px 100px #00d5ff19;
-  transition: transform .15s;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform .4s ease, box-shadow .4s ease;
+}
+
+.profile-card.active {
+  transform: translateY(-8px) scale(1.04);
+  box-shadow: 0 0 20px #00d9ff, 0 0 45px rgba(0,217,255,.4);
 }
 
 .profile-image,
+.profile-photo,
 .about-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 25%;
   display: block;
+}
+
+.profile-photo {
+  transition: transform .5s ease;
+}
+
+.profile-card.active .profile-photo {
+  transform: scale(1.07);
+}
+
+.profile-card:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 5px;
 }
 
 .photo-card img {
@@ -381,6 +402,16 @@ nav {
   overflow: hidden;
   background: linear-gradient(140deg,#102f46,#241440);
   position: relative;
+  transition: transform .4s ease, box-shadow .4s ease;
+}
+
+.about-photo.reveal:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 45px rgba(0,217,255,.2);
+}
+
+.about-photo:hover .profile-photo {
+  transform: scale(1.03);
 }
 
 .about-photo::after {
@@ -880,6 +911,13 @@ footer span { color: var(--blue); }
     animation-duration: .01ms !important;
     transition-duration: .01ms !important;
   }
+
+  .profile-card.active,
+  .profile-card.active .profile-photo,
+  .about-photo.reveal:hover,
+  .about-photo:hover .profile-photo {
+    transform: none;
+  }
 }
 </style>
 </head>
@@ -957,13 +995,13 @@ creating modern digital experiences.
 
 <div class="photo-scene reveal">
 
-<div class="photo-card" id="photoCard">
+<div class="photo-card profile-card" id="photoCard" role="button" tabindex="0" aria-pressed="false" aria-label="Highlight Santosh Nigam's portrait">
 
 <img
-src="assets/nigam.svg"
+src="assets/santosh-nigam.jpeg"
 alt="Santosh Nigam professional portrait"
 onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(135deg,#102c46,#351d50)';"
-class="profile-image"
+class="profile-image profile-photo"
 >
 
 <div class="photo-label">
@@ -994,8 +1032,9 @@ class="profile-image"
 <div class="about-grid">
 
 <div class="about-photo reveal">
-<img src="assets/nigam.svg"
+<img src="assets/santosh-nigam.jpeg"
 alt="Santosh Nigam"
+class="profile-photo"
 onerror="this.style.display='none'">
 </div>
 
@@ -1508,8 +1547,25 @@ typingEffect();
 
 const photoCard = document.getElementById("photoCard");
 
-if (window.matchMedia("(pointer: fine)").matches) {
+function togglePhotoCard() {
+  const isActive = photoCard.classList.toggle("active");
+  photoCard.setAttribute("aria-pressed", String(isActive));
+  photoCard.style.transform = "";
+}
+
+photoCard.addEventListener("click", togglePhotoCard);
+
+photoCard.addEventListener("keydown", event => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    togglePhotoCard();
+  }
+});
+
+if (window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
   photoCard.addEventListener("mousemove",e => {
+    if (photoCard.classList.contains("active")) return;
+
     const rect = photoCard.getBoundingClientRect();
 
     const x = e.clientX - rect.left;
@@ -1523,7 +1579,7 @@ if (window.matchMedia("(pointer: fine)").matches) {
   });
 
   photoCard.addEventListener("mouseleave",() => {
-    photoCard.style.transform = "rotateX(0) rotateY(0)";
+    photoCard.style.transform = "";
   });
 }
 
