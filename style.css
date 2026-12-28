@@ -1,1 +1,9 @@
-
+.hero-image img,
+.about-image img {
+    width: 100%;
+    max-width: 380px;
+    height: 420px;
+    object-fit: cover;
+    object-position: center top;
+    border-radius: 20px;
+}
